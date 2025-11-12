@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Grant permissions to use Contractor Match">
+  <title>Permissions - Contractor Match</title>
+  <link rel="stylesheet" href="../css/design-system.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <style>
+    .permissions-screen {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--color-bg);
+    }
+
+    .permissions-header {
+      padding: var(--spacing-2xl) var(--spacing-xl);
+      text-align: center;
+      background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg) 100%);
+    }
+
+    .permissions-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto var(--spacing-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-700) 100%);
+      border-radius: var(--radius-xl);
+      font-size: 40px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .permissions-title {
+      font-size: var(--font-size-3xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--color-text);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .permissions-subtitle {
+      font-size: var(--font-size-base);
+      color: var(--color-muted);
+      line-height: var(--line-height-relaxed);
+    }
+
+    .permissions-content {
+      flex: 1;
+      padding: var(--spacing-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-lg);
+    }
+
+    .permission-card {
+      background-color: var(--color-surface);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-xl);
+      box-shadow: var(--shadow-sm);
+      border: 2px solid transparent;
+      transition: all var(--duration-base) var(--easing-standard);
+    }
+
+    .permission-card.granted {
+      border-color: var(--color-success);
+      background-color: rgba(16, 185, 129, 0.05);
+    }
+
+    .permission-card.denied {
+      border-color: var(--color-danger);
+      background-color: rgba(239, 68, 68, 0.05);
+    }
+
+    .permission-card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .permission-card-icon {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--color-bg);
+      border-radius: var(--radius-md);
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .permission-card-info {
+      flex: 1;
+    }
+
+    .permission-card-title {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text);
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .permission-card-description {
+      font-size: var(--font-size-sm);
+      color: var(--color-muted);
+      line-height: var(--line-height-snug);
+    }
+
+    .permission-card-status {
+      display: none;
+      align-items: center;
+      gap: var(--spacing-xs);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-semibold);
+      margin-top: var(--spacing-md);
+      padding: var(--spacing-sm) var(--spacing-md);
+      border-radius: var(--radius-md);
+    }
+
+    .permission-card.granted .permission-card-status.status-granted,
+    .permission-card.denied .permission-card-status.status-denied {
+      display: flex;
+    }
+
+    .status-granted {
+      color: var(--color-success);
+      background-color: rgba(16, 185, 129, 0.1);
+    }
+
+    .status-denied {
+      color: var(--color-danger);
+      background-color: rgba(239, 68, 68, 0.1);
+    }
+
+    .permission-card-actions {
+      margin-top: var(--spacing-lg);
+      display: flex;
+      gap: var(--spacing-sm);
+    }
+
+    .permission-card.granted .permission-card-actions,
+    .permission-card.denied .permission-card-actions {
+      display: none;
+    }
+
+    .permission-card.denied .btn-retry {
+      display: flex;
+    }
+
+    .btn-retry {
+      display: none;
+      margin-top: var(--spacing-lg);
+    }
+
+    .permissions-footer {
+      padding: var(--spacing-xl);
+      background-color: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .permissions-footer-note {
+      font-size: var(--font-size-sm);
+      color: var(--color-muted);
+      text-align: center;
+      margin-bottom: var(--spacing-md);
+      line-height: var(--line-height-snug);
+    }
+
+    .permissions-continue {
+      width: 100%;
+    }
+
+    .permissions-continue:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Alert for browser permission block */
+    .permission-alert {
+      margin: var(--spacing-xl);
+      display: none;
+    }
+
+    .permission-alert.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen permissions-screen" role="main">
+    <!-- Header -->
+    <div class="permissions-header">
+      <div class="permissions-icon" role="img" aria-label="Permissions icon">
+        🔐
+      </div>
+      <h1 class="permissions-title">Enable Key Features</h1>
+      <p class="permissions-subtitle">
+        We need a few permissions to help you find and connect with contractors
+      </p>
+    </div>
+
+    <!-- Permission Alert (shown if browser blocks permissions) -->
+    <div class="alert alert-warning permission-alert" id="permissionAlert" role="alert">
+      <span class="alert-icon">⚠️</span>
+      <div class="alert-content">
+        <strong>Permission Blocked</strong>
+        <p>Please enable permissions in your browser settings to continue.</p>
+      </div>
+    </div>
+
+    <!-- Permissions List -->
+    <div class="permissions-content">
+      <!-- Camera Permission -->
+      <div class="permission-card" id="cameraCard" data-permission="camera">
+        <div class="permission-card-header">
+          <div class="permission-card-icon" aria-hidden="true">📸</div>
+          <div class="permission-card-info">
+            <h2 class="permission-card-title">Camera Access</h2>
+            <p class="permission-card-description">
+              We use your camera to scan contractor logos, business cards, and vehicle signage for instant recognition.
+            </p>
+          </div>
+        </div>
+
+        <div class="permission-card-status status-granted">
+          ✓ Camera access granted
+        </div>
+        <div class="permission-card-status status-denied">
+          ✗ Camera access denied
+        </div>
+
+        <div class="permission-card-actions">
+          <button class="btn btn-primary btn-md btn-full-width" id="allowCameraBtn">
+            Allow Camera
+          </button>
+        </div>
+        <button class="btn btn-secondary btn-md btn-full-width btn-retry" id="retryCameraBtn">
+          Try Again
+        </button>
+      </div>
+
+      <!-- Location Permission -->
+      <div class="permission-card" id="locationCard" data-permission="location">
+        <div class="permission-card-header">
+          <div class="permission-card-icon" aria-hidden="true">📍</div>
+          <div class="permission-card-info">
+            <h2 class="permission-card-title">Location Access</h2>
+            <p class="permission-card-description">
+              Helps us find nearby professionals, calculate distances, and prevent duplicate contractor entries in your area.
+            </p>
+          </div>
+        </div>
+
+        <div class="permission-card-status status-granted">
+          ✓ Location access granted
+        </div>
+        <div class="permission-card-status status-denied">
+          ✗ Location access denied
+        </div>
+
+        <div class="permission-card-actions">
+          <button class="btn btn-primary btn-md btn-full-width" id="allowLocationBtn">
+            Allow Location
+          </button>
+        </div>
+        <button class="btn btn-secondary btn-md btn-full-width btn-retry" id="retryLocationBtn">
+          Try Again
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="permissions-footer">
+      <p class="permissions-footer-note">
+        🔒 Your privacy matters. We never share your data without permission.
+      </p>
+      <button class="btn btn-primary btn-lg permissions-continue" id="continueBtn" disabled>
+        Continue to App
+      </button>
+    </div>
+  </div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/navigation.js"></script>
+  <script>
+    // Initialize navigation
+    initNavigation('permissions');
+
+    // Permission State
+    const permissionState = {
+      camera: null,  // null, 'granted', 'denied'
+      location: null
+    };
+
+    // Elements
+    const cameraCard = $('#cameraCard');
+    const locationCard = $('#locationCard');
+    const allowCameraBtn = $('#allowCameraBtn');
+    const allowLocationBtn = $('#allowLocationBtn');
+    const retryCameraBtn = $('#retryCameraBtn');
+    const retryLocationBtn = $('#retryLocationBtn');
+    const continueBtn = $('#continueBtn');
+    const permissionAlert = $('#permissionAlert');
+
+    // Update Card State
+    function updateCardState(permission, status) {
+      permissionState[permission] = status;
+
+      const card = permission === 'camera' ? cameraCard : locationCard;
+      card.classList.remove('granted', 'denied');
+
+      if (status === 'granted') {
+        card.classList.add('granted');
+        announceToScreenReader(`${permission} permission granted`);
+      } else if (status === 'denied') {
+        card.classList.add('denied');
+        announceToScreenReader(`${permission} permission denied`);
+        permissionAlert.classList.add('show');
+      }
+
+      updateContinueButton();
+    }
+
+    // Update Continue Button
+    function updateContinueButton() {
+      const cameraGranted = permissionState.camera === 'granted';
+      const locationGranted = permissionState.location === 'granted';
+
+      // Both permissions required to continue
+      const canContinue = cameraGranted && locationGranted;
+      continueBtn.disabled = !canContinue;
+
+      if (canContinue) {
+        continueBtn.textContent = 'Continue to App';
+      } else {
+        const missingPerms = [];
+        if (!cameraGranted) missingPerms.push('camera');
+        if (!locationGranted) missingPerms.push('location');
+        continueBtn.textContent = `Grant ${missingPerms.join(' & ')} to continue`;
+      }
+    }
+
+    // Request Camera Permission
+    async function requestCameraPermission() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+
+        // Permission granted - stop the stream
+        stream.getTracks().forEach(track => track.stop());
+        updateCardState('camera', 'granted');
+
+        // Save to localStorage
+        storage.set('permissions.camera', 'granted');
+      } catch (error) {
+        console.error('Camera permission denied:', error);
+        updateCardState('camera', 'denied');
+        storage.set('permissions.camera', 'denied');
+      }
+    }
+
+    // Request Location Permission
+    async function requestLocationPermission() {
+      try {
+        await new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              resolve(position);
+            },
+            (error) => {
+              reject(error);
+            },
+            {
+              enableHighAccuracy: true,
+              timeout: 5000,
+              maximumAge: 0
+            }
+          );
+        });
+
+        updateCardState('location', 'granted');
+        storage.set('permissions.location', 'granted');
+      } catch (error) {
+        console.error('Location permission denied:', error);
+        updateCardState('location', 'denied');
+        storage.set('permissions.location', 'denied');
+      }
+    }
+
+    // Event Listeners
+    allowCameraBtn.addEventListener('click', requestCameraPermission);
+    allowLocationBtn.addEventListener('click', requestLocationPermission);
+    retryCameraBtn.addEventListener('click', requestCameraPermission);
+    retryLocationBtn.addEventListener('click', requestLocationPermission);
+
+    continueBtn.addEventListener('click', () => {
+      navigateTo(Routes.CAMERA_CAPTURE, Transitions.SLIDE_LEFT);
+    });
+
+    // Screen reader announcements
+    function announceToScreenReader(message) {
+      const announcement = document.createElement('div');
+      announcement.setAttribute('role', 'status');
+      announcement.setAttribute('aria-live', 'polite');
+      announcement.className = 'sr-only';
+      announcement.textContent = message;
+      document.body.appendChild(announcement);
+      setTimeout(() => announcement.remove(), 1000);
+    }
+
+    // Check for previously granted permissions on load
+    async function checkExistingPermissions() {
+      // Check camera
+      try {
+        const cameraPermission = await navigator.permissions.query({ name: 'camera' });
+        if (cameraPermission.state === 'granted') {
+          updateCardState('camera', 'granted');
+        }
+
+        // Listen for permission changes
+        cameraPermission.addEventListener('change', () => {
+          if (cameraPermission.state === 'granted') {
+            updateCardState('camera', 'granted');
+          } else if (cameraPermission.state === 'denied') {
+            updateCardState('camera', 'denied');
+          }
+        });
+      } catch (error) {
+        // Permissions API not supported, skip
+      }
+
+      // Check location
+      try {
+        const locationPermission = await navigator.permissions.query({ name: 'geolocation' });
+        if (locationPermission.state === 'granted') {
+          updateCardState('location', 'granted');
+        }
+
+        // Listen for permission changes
+        locationPermission.addEventListener('change', () => {
+          if (locationPermission.state === 'granted') {
+            updateCardState('location', 'granted');
+          } else if (locationPermission.state === 'denied') {
+            updateCardState('location', 'denied');
+          }
+        });
+      } catch (error) {
+        // Permissions API not supported, skip
+      }
+    }
+
+    // Initialize
+    checkExistingPermissions();
+    updateContinueButton();
+  </script>
+</body>
+</html>
