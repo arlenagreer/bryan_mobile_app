@@ -1,0 +1,12 @@
+Bryan proposes creating a mobile app that allows users to take photos of a contractor's logo (usually off the side of their truck, or their
+  business card) when they happen to see someone working in their neighborhood.  The app would post the photo (or photos) to a cloud facility
+  that would use AI to parse out the contact information and any other available data about the contract that it can glean from the photos.
+  It will store this information in a database, as well as run a comprehensive research session for background checking and identifying any
+  other information it can find online about the contractor.
+
+  The idea is to organically develop an extensive, hyper-regional database of working contractors - then use this to find potential matches
+  for available jobs coming from homeowners and other entities that need contracting services. These entities would post job opportunities or
+  requests for contractors with particular skills and would be able to browse the database for potential matches; more importantly, the cloud
+  facility would mine the database for likely matches and contact each matching contractor, letting them know that a job lead is available.
+  The contractor, if interested in the job lead, would pay for a membership (either subscription based or per-lead) and would then receive the
+  lead(s).

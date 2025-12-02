@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home - Contractor Match</title>
+  <link rel="stylesheet" href="../css/design-system.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <style>
+    /* Home Feed Layout */
+    .home-feed {
+      padding-bottom: 80px; /* Space for bottom nav */
+    }
+
+    /* Hero CTA Section */
+    .hero-cta {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-700) 100%);
+      padding: var(--spacing-xl);
+      margin: var(--spacing-lg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-cta::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-cta-icon {
+      font-size: 48px;
+      margin-bottom: var(--spacing-md);
+      animation: iconFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes iconFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    .hero-cta-title {
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .hero-cta-subtitle {
+      font-size: var(--font-size-base);
+      opacity: 0.9;
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .hero-cta-btn {
+      background: white;
+      color: var(--primary);
+      padding: var(--spacing-md) var(--spacing-xl);
+      border-radius: var(--radius-lg);
+      font-weight: var(--font-weight-semibold);
+      border: none;
+      font-size: var(--font-size-lg);
+      cursor: pointer;
+      transition: transform 0.2s var(--easing-standard);
+    }
+
+    .hero-cta-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Section Headers */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-md);
+    }
+
+    .section-title {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-bold);
+      color: var(--text);
+    }
+
+    .section-link {
+      font-size: var(--font-size-sm);
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: var(--font-weight-semibold);
+    }
+
+    /* Contractor Cards */
+    .contractor-list {
+      padding: 0 var(--spacing-lg) var(--spacing-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-md);
+    }
+
+    .contractor-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      gap: var(--spacing-md);
+      transition: transform 0.2s var(--easing-standard);
+      cursor: pointer;
+    }
+
+    .contractor-card:active {
+      transform: scale(0.98);
+    }
+
+    .contractor-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--primary-600) 0%, var(--accent) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .contractor-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .contractor-name {
+      font-weight: var(--font-weight-semibold);
+      color: var(--text);
+      margin-bottom: var(--spacing-xs);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-xs);
+    }
+
+    .contractor-name .badge {
+      font-size: var(--font-size-xs);
+      padding: 2px 6px;
+    }
+
+    .contractor-services {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-xs);
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .contractor-services .chip {
+      font-size: var(--font-size-xs);
+      padding: 2px 8px;
+    }
+
+    .contractor-meta {
+      font-size: var(--font-size-sm);
+      color: var(--muted);
+      display: flex;
+      gap: var(--spacing-md);
+    }
+
+    .contractor-meta span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Capture History Cards */
+    .capture-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-md);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      gap: var(--spacing-md);
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.2s var(--easing-standard);
+    }
+
+    .capture-card:active {
+      transform: scale(0.98);
+    }
+
+    .capture-thumbnail {
+      width: 80px;
+      height: 80px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--bg) 0%, var(--border) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .capture-thumbnail::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 0%, rgba(0,0,0,0.1) 100%);
+    }
+
+    .capture-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .capture-title {
+      font-weight: var(--font-weight-semibold);
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .capture-date {
+      font-size: var(--font-size-sm);
+      color: var(--muted);
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .capture-confidence {
+      font-size: var(--font-size-sm);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .capture-confidence.high {
+      color: var(--success);
+    }
+
+    .capture-confidence.medium {
+      color: var(--warning);
+    }
+
+    .capture-confidence.low {
+      color: var(--danger);
+    }
+
+    /* Empty States */
+    .empty-state {
+      text-align: center;
+      padding: var(--spacing-2xl);
+      color: var(--muted);
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: var(--spacing-md);
+      opacity: 0.5;
+    }
+
+    .empty-state-title {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-semibold);
+      margin-bottom: var(--spacing-sm);
+      color: var(--text);
+    }
+
+    .empty-state-message {
+      font-size: var(--font-size-sm);
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      bottom: 96px; /* Above bottom nav */
+      right: var(--spacing-lg);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-700) 100%);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s var(--easing-standard);
+      z-index: 100;
+    }
+
+    .fab:active {
+      transform: scale(0.9);
+    }
+
+    .fab::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-700) 100%);
+      opacity: 0.3;
+      animation: fabPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes fabPulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.3;
+      }
+      50% {
+        transform: scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: var(--spacing-sm) 0;
+      z-index: 1000;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: var(--spacing-xs) var(--spacing-md);
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.2s var(--easing-standard);
+      cursor: pointer;
+      border: none;
+      background: none;
+      flex: 1;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item-icon {
+      font-size: 24px;
+    }
+
+    .nav-item-label {
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      .hero-cta-icon,
+      .fab::before {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="screen-container">
+    <!-- Home Feed Content -->
+    <div class="home-feed">
+      <!-- Hero CTA: Post a Job -->
+      <div class="hero-cta">
+        <div class="hero-cta-icon">📋</div>
+        <div class="hero-cta-title">Need Work Done?</div>
+        <div class="hero-cta-subtitle">Post your project and get matched with verified contractors</div>
+        <button class="hero-cta-btn" id="postJobBtn" aria-label="Post a new job">
+          Post a Job
+        </button>
+      </div>
+
+      <!-- Nearby Contractors Section -->
+      <div class="section-header">
+        <h2 class="section-title">Nearby Contractors</h2>
+        <a href="#" class="section-link" id="viewAllNearbyBtn">View All</a>
+      </div>
+      <div class="contractor-list" id="nearbyList">
+        <!-- Populated by JavaScript -->
+      </div>
+
+      <!-- My Captures Section -->
+      <div class="section-header">
+        <h2 class="section-title">My Captures</h2>
+        <a href="#" class="section-link" id="viewAllCapturesBtn">View All</a>
+      </div>
+      <div class="contractor-list" id="capturesList">
+        <!-- Populated by JavaScript -->
+      </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" id="fabBtn" aria-label="Capture contractor">
+      📷
+    </button>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-nav="home" aria-label="Home" aria-current="page">
+        <span class="nav-item-icon">🏠</span>
+        <span class="nav-item-label">Home</span>
+      </button>
+      <button class="nav-item" data-nav="search" aria-label="Search contractors">
+        <span class="nav-item-icon">🔍</span>
+        <span class="nav-item-label">Search</span>
+      </button>
+      <button class="nav-item" data-nav="jobs" aria-label="My jobs">
+        <span class="nav-item-icon">📋</span>
+        <span class="nav-item-label">Jobs</span>
+      </button>
+      <button class="nav-item" data-nav="messages" aria-label="Messages">
+        <span class="nav-item-icon">💬</span>
+        <span class="nav-item-label">Messages</span>
+      </button>
+      <button class="nav-item" data-nav="profile" aria-label="Profile">
+        <span class="nav-item-icon">👤</span>
+        <span class="nav-item-label">Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../js/utils.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/navigation.js"></script>
+  <script>
+    // Initialize navigation
+    initNavigation('home-feed');
+
+    // Home Feed State
+    const homeFeedState = {
+      nearbyContractors: [],
+      captureHistory: [],
+      activeNav: 'home'
+    };
+
+    // DOM Elements
+    const postJobBtn = document.getElementById('postJobBtn');
+    const fabBtn = document.getElementById('fabBtn');
+    const nearbyList = document.getElementById('nearbyList');
+    const capturesList = document.getElementById('capturesList');
+    const navItems = document.querySelectorAll('.nav-item');
+    const viewAllNearbyBtn = document.getElementById('viewAllNearbyBtn');
+    const viewAllCapturesBtn = document.getElementById('viewAllCapturesBtn');
+
+    // Initialize
+    function init() {
+      loadData();
+      renderNearbyContractors();
+      renderCaptureHistory();
+      setupEventListeners();
+    }
+
+    // Load data from storage
+    function loadData() {
+      // Load saved contractors
+      homeFeedState.nearbyContractors = storage.get('savedContractors', []);
+
+      // Load capture history (last 5 captures)
+      const allCaptures = storage.get('captureHistory', []);
+      homeFeedState.captureHistory = allCaptures.slice(0, 5);
+
+      // If no data exists, generate mock data
+      if (homeFeedState.nearbyContractors.length === 0) {
+        generateMockNearbyContractors();
+      }
+
+      if (homeFeedState.captureHistory.length === 0) {
+        generateMockCaptureHistory();
+      }
+    }
+
+    // Generate mock nearby contractors
+    function generateMockNearbyContractors() {
+      const mockContractors = [
+        {
+          company: 'Elite Roofing Pros',
+          services: ['Roofing', 'Gutters'],
+          distance: 0.8,
+          verified: true,
+          rating: 4.8,
+          reviews: 127
+        },
+        {
+          company: 'Bay Area Plumbing',
+          services: ['Plumbing', 'Water Heaters'],
+          distance: 1.2,
+          verified: true,
+          rating: 4.9,
+          reviews: 203
+        },
+        {
+          company: 'Modern HVAC Solutions',
+          services: ['HVAC', 'Air Quality'],
+          distance: 2.3,
+          verified: false,
+          rating: 4.6,
+          reviews: 89
+        }
+      ];
+
+      homeFeedState.nearbyContractors = mockContractors;
+    }
+
+    // Generate mock capture history
+    function generateMockCaptureHistory() {
+      const mockCaptures = [
+        {
+          company: 'ABC Roofing & Construction',
+          timestamp: Date.now() - 2 * 60 * 60 * 1000, // 2 hours ago
+          confidence: 0.93
+        },
+        {
+          company: 'Quick Fix Plumbing',
+          timestamp: Date.now() - 24 * 60 * 60 * 1000, // 1 day ago
+          confidence: 0.76
+        },
+        {
+          company: 'Pro Landscaping Services',
+          timestamp: Date.now() - 3 * 24 * 60 * 60 * 1000, // 3 days ago
+          confidence: 0.88
+        }
+      ];
+
+      homeFeedState.captureHistory = mockCaptures;
+      storage.set('captureHistory', mockCaptures);
+    }
+
+    // Render nearby contractors
+    function renderNearbyContractors() {
+      if (homeFeedState.nearbyContractors.length === 0) {
+        nearbyList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📍</div>
+            <div class="empty-state-title">No Contractors Nearby</div>
+            <div class="empty-state-message">
+              Save contractors to see them here, or post a job to get matched
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const contractorsHTML = homeFeedState.nearbyContractors.map(contractor => {
+        const initial = contractor.company.charAt(0);
+        const verifiedBadge = contractor.verified
+          ? '<span class="badge badge-success">✓</span>'
+          : '';
+
+        const servicesHTML = contractor.services.slice(0, 3).map(service =>
+          `<span class="chip chip-info">${service}</span>`
+        ).join('');
+
+        return `
+          <div class="contractor-card" data-company="${contractor.company}">
+            <div class="contractor-avatar">${initial}</div>
+            <div class="contractor-info">
+              <div class="contractor-name">
+                ${contractor.company}
+                ${verifiedBadge}
+              </div>
+              <div class="contractor-services">
+                ${servicesHTML}
+              </div>
+              <div class="contractor-meta">
+                <span>📍 ${contractor.distance} mi</span>
+                <span>⭐ ${contractor.rating} (${contractor.reviews})</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      nearbyList.innerHTML = contractorsHTML;
+
+      // Add click listeners
+      nearbyList.querySelectorAll('.contractor-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const company = card.dataset.company;
+          const contractor = homeFeedState.nearbyContractors.find(c => c.company === company);
+          viewContractorProfile(contractor);
+        });
+      });
+    }
+
+    // Render capture history
+    function renderCaptureHistory() {
+      if (homeFeedState.captureHistory.length === 0) {
+        capturesList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📸</div>
+            <div class="empty-state-title">No Captures Yet</div>
+            <div class="empty-state-message">
+              Tap the camera button to capture contractor information
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const capturesHTML = homeFeedState.captureHistory.map(capture => {
+        const { percentage, level, icon } = formatConfidence(capture.confidence);
+        const timeAgo = formatTimeAgo(capture.timestamp);
+
+        return `
+          <div class="capture-card" data-company="${capture.company}">
+            <div class="capture-thumbnail">📄</div>
+            <div class="capture-info">
+              <div class="capture-title">${capture.company}</div>
+              <div class="capture-date">${timeAgo}</div>
+              <div class="capture-confidence ${level}">
+                ${icon} ${percentage}% confidence
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      capturesList.innerHTML = capturesHTML;
+
+      // Add click listeners
+      capturesList.querySelectorAll('.capture-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const company = card.dataset.company;
+          const capture = homeFeedState.captureHistory.find(c => c.company === company);
+          reviewCapture(capture);
+        });
+      });
+    }
+
+    // Format confidence level
+    function formatConfidence(confidence) {
+      const percentage = Math.round(confidence * 100);
+
+      let level, icon;
+      if (confidence >= 0.8) {
+        level = 'high';
+        icon = '✓';
+      } else if (confidence >= 0.6) {
+        level = 'medium';
+        icon = '⚠️';
+      } else {
+        level = 'low';
+        icon = '❌';
+      }
+
+      return { percentage, level, icon };
+    }
+
+    // Format timestamp to relative time
+    function formatTimeAgo(timestamp) {
+      const now = Date.now();
+      const diff = now - timestamp;
+
+      const minutes = Math.floor(diff / (1000 * 60));
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+      if (minutes < 60) {
+        return `${minutes}m ago`;
+      } else if (hours < 24) {
+        return `${hours}h ago`;
+      } else {
+        return `${days}d ago`;
+      }
+    }
+
+    // Setup event listeners
+    function setupEventListeners() {
+      // Post Job button
+      postJobBtn.addEventListener('click', () => {
+        announceToScreenReader('Navigating to post job wizard');
+        navigateTo(Routes.POST_JOB, Transitions.SLIDE_LEFT);
+      });
+
+      // Floating Action Button
+      fabBtn.addEventListener('click', () => {
+        announceToScreenReader('Opening camera to capture contractor');
+        navigateTo(Routes.CAMERA_CAPTURE, Transitions.SLIDE_UP);
+      });
+
+      // Bottom navigation
+      navItems.forEach(item => {
+        item.addEventListener('click', () => {
+          const navType = item.dataset.nav;
+          handleNavigation(navType, item);
+        });
+      });
+
+      // View all links
+      viewAllNearbyBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        announceToScreenReader('Viewing all nearby contractors');
+        // Navigate to contractors list screen
+        // navigateTo(Routes.CONTRACTORS_LIST, Transitions.SLIDE_LEFT);
+      });
+
+      viewAllCapturesBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        announceToScreenReader('Viewing all captures');
+        // Navigate to capture history screen
+        // navigateTo(Routes.CAPTURE_HISTORY, Transitions.SLIDE_LEFT);
+      });
+    }
+
+    // Handle bottom navigation
+    function handleNavigation(navType, activeItem) {
+      homeFeedState.activeNav = navType;
+
+      // Update active state
+      navItems.forEach(item => {
+        item.classList.remove('active');
+        item.removeAttribute('aria-current');
+      });
+      activeItem.classList.add('active');
+      activeItem.setAttribute('aria-current', 'page');
+
+      // Announce to screen reader
+      const labels = {
+        home: 'Home',
+        search: 'Search contractors',
+        jobs: 'My jobs',
+        messages: 'Messages',
+        profile: 'Profile'
+      };
+      announceToScreenReader(`Navigated to ${labels[navType]}`);
+
+      // Handle navigation (placeholder - would navigate to actual screens)
+      if (navType !== 'home') {
+        console.log(`Navigate to ${navType} screen`);
+        // In full implementation, would call:
+        // navigateTo(Routes[navType.toUpperCase()], Transitions.FADE);
+      }
+    }
+
+    // View contractor profile
+    function viewContractorProfile(contractor) {
+      announceToScreenReader(`Viewing ${contractor.company} profile`);
+
+      // Store contractor data for profile screen
+      const profileData = {
+        company: contractor.company,
+        services: contractor.services,
+        distance: contractor.distance,
+        verified: contractor.verified,
+        rating: contractor.rating,
+        reviews: contractor.reviews,
+        phone: '(555) 123-4567', // Mock data
+        email: `contact@${contractor.company.toLowerCase().replace(/\s+/g, '')}.com`,
+        website: `www.${contractor.company.toLowerCase().replace(/\s+/g, '')}.com`,
+        license: 'CA-LIC-' + Math.floor(Math.random() * 90000 + 10000),
+        confidence: {
+          company: 1.0,
+          phone: 1.0,
+          url: 1.0,
+          email: 1.0,
+          license: 1.0,
+          services: 1.0
+        }
+      };
+
+      storage.set('parsedData', profileData);
+      navigateTo(Routes.CONTRACTOR_PROFILE, Transitions.SLIDE_LEFT);
+    }
+
+    // Review capture
+    function reviewCapture(capture) {
+      announceToScreenReader(`Reviewing capture for ${capture.company}`);
+
+      // Navigate to parse review screen with capture data
+      // In full implementation, would load complete capture data
+      console.log('Review capture:', capture);
+      // navigateTo(Routes.PARSE_REVIEW, Transitions.SLIDE_LEFT);
+    }
+
+    // Screen reader announcements
+    function announceToScreenReader(message) {
+      const announcement = document.createElement('div');
+      announcement.setAttribute('role', 'status');
+      announcement.setAttribute('aria-live', 'polite');
+      announcement.className = 'sr-only';
+      announcement.textContent = message;
+      document.body.appendChild(announcement);
+      setTimeout(() => announcement.remove(), 1000);
+    }
+
+    // Initialize on load
+    init();
+  </script>
+</body>
+</html>

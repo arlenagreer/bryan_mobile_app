@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Capture contractor image">
+  <title>Capture - Contractor Match</title>
+  <link rel="stylesheet" href="../css/design-system.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <style>
+    .camera-screen {
+      position: relative;
+      background-color: #000;
+      overflow: hidden;
+    }
+
+    .camera-viewfinder {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .camera-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Top Controls */
+    .camera-top-controls {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: var(--spacing-lg) var(--spacing-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, transparent 100%);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .camera-close-btn {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(255, 255, 255, 0.2);
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+      transition: background-color var(--duration-fast) var(--easing-standard);
+      backdrop-filter: blur(8px);
+    }
+
+    .camera-close-btn:hover {
+      background-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .camera-flash-btn {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(255, 255, 255, 0.2);
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      transition: background-color var(--duration-fast) var(--easing-standard);
+      backdrop-filter: blur(8px);
+    }
+
+    .camera-flash-btn.active {
+      background-color: rgba(245, 158, 11, 0.8);
+    }
+
+    /* Frame Guide */
+    .camera-frame {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 85%;
+      max-width: 400px;
+      aspect-ratio: 4 / 3;
+      border: 3px dashed rgba(255, 255, 255, 0.6);
+      border-radius: var(--radius-lg);
+      pointer-events: none;
+      transition: border-color var(--duration-base) var(--easing-standard);
+    }
+
+    .camera-frame.focused {
+      border-color: var(--color-success);
+      border-style: solid;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+    }
+
+    .camera-frame-corners {
+      position: absolute;
+      top: -3px;
+      left: -3px;
+      right: -3px;
+      bottom: -3px;
+    }
+
+    .camera-frame-corner {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-color: #fff;
+    }
+
+    .camera-frame-corner.top-left {
+      top: 0;
+      left: 0;
+      border-top: 3px solid;
+      border-left: 3px solid;
+      border-top-left-radius: var(--radius-lg);
+    }
+
+    .camera-frame-corner.top-right {
+      top: 0;
+      right: 0;
+      border-top: 3px solid;
+      border-right: 3px solid;
+      border-top-right-radius: var(--radius-lg);
+    }
+
+    .camera-frame-corner.bottom-left {
+      bottom: 0;
+      left: 0;
+      border-bottom: 3px solid;
+      border-left: 3px solid;
+      border-bottom-left-radius: var(--radius-lg);
+    }
+
+    .camera-frame-corner.bottom-right {
+      bottom: 0;
+      right: 0;
+      border-bottom: 3px solid;
+      border-right: 3px solid;
+      border-bottom-right-radius: var(--radius-lg);
+    }
+
+    /* Auto-capture Indicator */
+    .camera-auto-indicator {
+      position: absolute;
+      top: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: var(--spacing-sm) var(--spacing-md);
+      background-color: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-semibold);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transition: opacity var(--duration-base) var(--easing-standard);
+    }
+
+    .camera-auto-indicator.show {
+      opacity: 1;
+    }
+
+    .camera-auto-indicator-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Tips */
+    .camera-tips {
+      position: absolute;
+      bottom: 140px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      color: #fff;
+      pointer-events: none;
+      max-width: 300px;
+      padding: 0 var(--spacing-md);
+    }
+
+    .camera-tips-text {
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-semibold);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .camera-tips-subtext {
+      font-size: var(--font-size-xs);
+      opacity: 0.9;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Bottom Controls */
+    .camera-bottom-controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: var(--spacing-xl) var(--spacing-md) calc(var(--spacing-xl) + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.6) 0%, transparent 100%);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .camera-gallery-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      background-color: rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+      transition: all var(--duration-fast) var(--easing-standard);
+    }
+
+    .camera-gallery-btn:hover {
+      border-color: rgba(255, 255, 255, 0.8);
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .camera-gallery-icon {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .camera-shutter-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      background-color: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--easing-standard);
+      position: relative;
+      backdrop-filter: blur(8px);
+    }
+
+    .camera-shutter-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .camera-shutter-btn:active {
+      transform: scale(0.95);
+    }
+
+    .camera-shutter-btn.capturing {
+      background-color: var(--color-danger);
+      border-color: var(--color-danger);
+    }
+
+    .camera-switch-btn {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(255, 255, 255, 0.2);
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--easing-standard);
+      backdrop-filter: blur(8px);
+    }
+
+    .camera-switch-btn:hover {
+      background-color: rgba(255, 255, 255, 0.3);
+      transform: rotate(180deg);
+    }
+
+    /* Flash effect */
+    .camera-flash-effect {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #fff;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 10;
+    }
+
+    .camera-flash-effect.active {
+      animation: flash 0.3s ease-out;
+    }
+
+    @keyframes flash {
+      0% { opacity: 0; }
+      50% { opacity: 0.8; }
+      100% { opacity: 0; }
+    }
+
+    /* Loading state */
+    .camera-loading {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(0, 0, 0, 0.9);
+      z-index: 11;
+    }
+
+    .camera-loading.show {
+      display: flex;
+    }
+
+    .camera-loading-spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    /* Error state */
+    .camera-error {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: #fff;
+      padding: var(--spacing-xl);
+      background-color: rgba(0, 0, 0, 0.8);
+      border-radius: var(--radius-lg);
+      max-width: 300px;
+      display: none;
+      pointer-events: auto;
+      z-index: 3;
+    }
+
+    .camera-error.show {
+      display: block;
+    }
+
+    .camera-error-icon {
+      font-size: 48px;
+      margin-bottom: var(--spacing-md);
+    }
+
+    .camera-error-title {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-semibold);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .camera-error-message {
+      font-size: var(--font-size-sm);
+      margin-bottom: var(--spacing-lg);
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen camera-screen" role="main">
+    <!-- Video Viewfinder -->
+    <video class="camera-viewfinder" id="viewfinder" autoplay playsinline muted aria-label="Camera viewfinder"></video>
+
+    <!-- Camera Overlay -->
+    <div class="camera-overlay">
+      <!-- Top Controls -->
+      <div class="camera-top-controls">
+        <button class="camera-close-btn" id="closeBtn" aria-label="Close camera">
+          ✕
+        </button>
+        <button class="camera-flash-btn" id="flashBtn" aria-label="Toggle flash">
+          ⚡
+        </button>
+      </div>
+
+      <!-- Frame Guide -->
+      <div class="camera-frame" id="cameraFrame">
+        <div class="camera-frame-corners">
+          <div class="camera-frame-corner top-left"></div>
+          <div class="camera-frame-corner top-right"></div>
+          <div class="camera-frame-corner bottom-left"></div>
+          <div class="camera-frame-corner bottom-right"></div>
+        </div>
+      </div>
+
+      <!-- Auto-capture Indicator -->
+      <div class="camera-auto-indicator" id="autoIndicator" aria-live="polite">
+        <div class="camera-auto-indicator-spinner"></div>
+        <span>Analyzing...</span>
+      </div>
+
+      <!-- Tips -->
+      <div class="camera-tips" id="cameraTips">
+        <div class="camera-tips-text">Hold steady...</div>
+        <div class="camera-tips-subtext">Auto-capture will activate when ready</div>
+      </div>
+
+      <!-- Bottom Controls -->
+      <div class="camera-bottom-controls">
+        <button class="camera-gallery-btn" id="galleryBtn" aria-label="Open gallery">
+          <div class="camera-gallery-icon">🖼️</div>
+        </button>
+
+        <button class="camera-shutter-btn" id="shutterBtn" aria-label="Take photo"></button>
+
+        <button class="camera-switch-btn" id="switchBtn" aria-label="Switch camera">
+          🔄
+        </button>
+      </div>
+    </div>
+
+    <!-- Flash Effect -->
+    <div class="camera-flash-effect" id="flashEffect"></div>
+
+    <!-- Loading State -->
+    <div class="camera-loading" id="loadingState">
+      <div class="camera-loading-spinner"></div>
+    </div>
+
+    <!-- Error State -->
+    <div class="camera-error" id="errorState">
+      <div class="camera-error-icon">📷</div>
+      <h2 class="camera-error-title">Camera Unavailable</h2>
+      <p class="camera-error-message" id="errorMessage">
+        Unable to access camera. Please check permissions.
+      </p>
+      <button class="btn btn-primary btn-md" id="retryBtn">
+        Try Again
+      </button>
+    </div>
+  </div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/navigation.js"></script>
+  <script>
+    // Initialize navigation
+    initNavigation('camera-capture');
+
+    // Camera State
+    const cameraState = {
+      stream: null,
+      facingMode: 'environment', // 'environment' or 'user'
+      flashEnabled: false,
+      autoCapture: true,
+      isCapturing: false,
+      sharpnessThreshold: 0.7,
+      analysisInterval: null
+    };
+
+    // Elements
+    const viewfinder = $('#viewfinder');
+    const closeBtn = $('#closeBtn');
+    const flashBtn = $('#flashBtn');
+    const cameraFrame = $('#cameraFrame');
+    const autoIndicator = $('#autoIndicator');
+    const cameraTips = $('#cameraTips');
+    const galleryBtn = $('#galleryBtn');
+    const shutterBtn = $('#shutterBtn');
+    const switchBtn = $('#switchBtn');
+    const flashEffect = $('#flashEffect');
+    const loadingState = $('#loadingState');
+    const errorState = $('#errorState');
+    const errorMessage = $('#errorMessage');
+    const retryBtn = $('#retryBtn');
+
+    // Initialize Camera
+    async function initCamera() {
+      try {
+        loadingState.classList.add('show');
+        errorState.classList.remove('show');
+
+        const constraints = {
+          video: {
+            facingMode: cameraState.facingMode,
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          }
+        };
+
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        cameraState.stream = stream;
+        viewfinder.srcObject = stream;
+
+        loadingState.classList.remove('show');
+
+        // Start auto-capture analysis
+        if (cameraState.autoCapture) {
+          startAutoCapture();
+        }
+      } catch (error) {
+        console.error('Camera initialization failed:', error);
+        loadingState.classList.remove('show');
+        errorState.classList.add('show');
+
+        if (error.name === 'NotAllowedError') {
+          errorMessage.textContent = 'Camera permission denied. Please grant access in settings.';
+        } else if (error.name === 'NotFoundError') {
+          errorMessage.textContent = 'No camera found on this device.';
+        } else {
+          errorMessage.textContent = 'Unable to access camera. Please try again.';
+        }
+      }
+    }
+
+    // Stop Camera
+    function stopCamera() {
+      if (cameraState.stream) {
+        cameraState.stream.getTracks().forEach(track => track.stop());
+        cameraState.stream = null;
+      }
+
+      if (cameraState.analysisInterval) {
+        clearInterval(cameraState.analysisInterval);
+        cameraState.analysisInterval = null;
+      }
+    }
+
+    // Switch Camera (Front/Back)
+    async function switchCamera() {
+      stopCamera();
+      cameraState.facingMode = cameraState.facingMode === 'environment' ? 'user' : 'environment';
+      await initCamera();
+    }
+
+    // Toggle Flash
+    function toggleFlash() {
+      cameraState.flashEnabled = !cameraState.flashEnabled;
+      flashBtn.classList.toggle('active', cameraState.flashEnabled);
+
+      // Apply flash to video track if supported
+      if (cameraState.stream) {
+        const track = cameraState.stream.getVideoTracks()[0];
+        const capabilities = track.getCapabilities();
+
+        if (capabilities.torch) {
+          track.applyConstraints({
+            advanced: [{ torch: cameraState.flashEnabled }]
+          }).catch(error => {
+            console.warn('Flash not supported:', error);
+          });
+        }
+      }
+    }
+
+    // Auto-capture Analysis (simulated)
+    function startAutoCapture() {
+      let analysisCount = 0;
+
+      cameraState.analysisInterval = setInterval(() => {
+        analysisCount++;
+
+        // Simulate sharpness analysis
+        const simulatedSharpness = Math.random();
+
+        if (simulatedSharpness > cameraState.sharpnessThreshold) {
+          // Image is sharp enough for auto-capture
+          cameraFrame.classList.add('focused');
+          autoIndicator.classList.add('show');
+
+          // Auto-capture after 1 second of good focus
+          setTimeout(() => {
+            if (cameraFrame.classList.contains('focused')) {
+              captureImage(true);
+            }
+          }, 1000);
+        } else {
+          cameraFrame.classList.remove('focused');
+          autoIndicator.classList.remove('show');
+        }
+
+        // Update tips
+        if (analysisCount % 5 === 0) {
+          updateTips();
+        }
+      }, 500);
+    }
+
+    // Update Tips
+    function updateTips() {
+      const tips = [
+        { text: 'Hold steady...', subtext: 'Auto-capture will activate when ready' },
+        { text: 'Frame the logo clearly', subtext: 'Try to fill the frame with the sign' },
+        { text: 'Ensure good lighting', subtext: 'Move to a brighter area if needed' },
+        { text: 'Avoid reflections', subtext: 'Change your angle if you see glare' }
+      ];
+
+      const randomTip = tips[Math.floor(Math.random() * tips.length)];
+      cameraTips.querySelector('.camera-tips-text').textContent = randomTip.text;
+      cameraTips.querySelector('.camera-tips-subtext').textContent = randomTip.subtext;
+    }
+
+    // Capture Image
+    function captureImage(isAutoCapture = false) {
+      if (cameraState.isCapturing) return;
+
+      cameraState.isCapturing = true;
+      shutterBtn.classList.add('capturing');
+
+      // Flash effect
+      flashEffect.classList.add('active');
+      setTimeout(() => flashEffect.classList.remove('active'), 300);
+
+      // Stop auto-capture
+      if (cameraState.analysisInterval) {
+        clearInterval(cameraState.analysisInterval);
+        cameraState.analysisInterval = null;
+      }
+
+      // Capture from video element
+      const canvas = document.createElement('canvas');
+      canvas.width = viewfinder.videoWidth;
+      canvas.height = viewfinder.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(viewfinder, 0, 0);
+
+      // Convert to blob
+      canvas.toBlob((blob) => {
+        // Save to sessionStorage for next screen
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          storage.set('capturedImage', reader.result);
+          storage.set('captureMethod', isAutoCapture ? 'auto' : 'manual');
+
+          // Navigate to scanning screen
+          stopCamera();
+          navigateTo(Routes.SCANNING, Transitions.PULSE);
+        };
+        reader.readAsDataURL(blob);
+      }, 'image/jpeg', 0.9);
+    }
+
+    // Event Listeners
+    closeBtn.addEventListener('click', () => {
+      stopCamera();
+      navigateTo(Routes.HOME_FEED, Transitions.SLIDE_RIGHT);
+    });
+
+    flashBtn.addEventListener('click', toggleFlash);
+
+    shutterBtn.addEventListener('click', () => {
+      captureImage(false);
+    });
+
+    switchBtn.addEventListener('click', switchCamera);
+
+    galleryBtn.addEventListener('click', () => {
+      // Open file picker for gallery
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            storage.set('capturedImage', reader.result);
+            storage.set('captureMethod', 'gallery');
+            stopCamera();
+            navigateTo(Routes.SCANNING, Transitions.PULSE);
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+      input.click();
+    });
+
+    retryBtn.addEventListener('click', initCamera);
+
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', stopCamera);
+
+    // Initialize
+    initCamera();
+  </script>
+</body>
+</html>

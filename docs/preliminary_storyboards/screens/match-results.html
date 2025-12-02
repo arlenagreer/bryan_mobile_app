@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contractor Matches - Contractor Match</title>
+  <link rel="stylesheet" href="../css/design-system.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <style>
+    /* Match Results Layout */
+    .match-results {
+      padding-bottom: var(--spacing-lg);
+    }
+
+    /* Header */
+    .results-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-700) 100%);
+      padding: var(--spacing-xl) var(--spacing-lg);
+      color: white;
+    }
+
+    .results-back-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      padding: var(--spacing-xs);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .results-title {
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .results-subtitle {
+      font-size: var(--font-size-base);
+      opacity: 0.9;
+    }
+
+    /* Filters Bar */
+    .filters-bar {
+      padding: var(--spacing-md) var(--spacing-lg);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: var(--spacing-sm);
+      overflow-x: auto;
+    }
+
+    .filter-chip {
+      padding: var(--spacing-sm) var(--spacing-md);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-semibold);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s var(--easing-standard);
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .filter-chip:active {
+      transform: scale(0.95);
+    }
+
+    /* Match Cards List */
+    .match-list {
+      padding: var(--spacing-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-lg);
+    }
+
+    .match-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      transition: transform 0.2s var(--easing-standard);
+    }
+
+    .match-card:active {
+      transform: scale(0.98);
+    }
+
+    /* Match Header */
+    .match-header {
+      padding: var(--spacing-lg);
+      display: flex;
+      gap: var(--spacing-md);
+    }
+
+    .match-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--primary-600) 0%, var(--accent) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .match-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .match-name {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-bold);
+      color: var(--text);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-xs);
+    }
+
+    .match-name .badge {
+      font-size: var(--font-size-xs);
+    }
+
+    .match-rating {
+      font-size: var(--font-size-sm);
+      color: var(--muted);
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .match-services {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-xs);
+    }
+
+    .match-services .chip {
+      font-size: var(--font-size-xs);
+    }
+
+    /* Match Metrics */
+    .match-metrics {
+      padding: var(--spacing-md) var(--spacing-lg);
+      background: var(--bg);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--spacing-md);
+    }
+
+    .metric {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .metric-value {
+      font-size: var(--font-size-xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .metric-value.success {
+      color: var(--success);
+    }
+
+    .metric-value.warning {
+      color: var(--warning);
+    }
+
+    .metric-label {
+      font-size: var(--font-size-xs);
+      color: var(--muted);
+    }
+
+    /* Match Actions */
+    .match-actions {
+      padding: var(--spacing-lg);
+      display: flex;
+      gap: var(--spacing-md);
+    }
+
+    .match-actions button {
+      flex: 1;
+      padding: var(--spacing-md);
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-semibold);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s var(--easing-standard);
+    }
+
+    .btn-shortlist {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-shortlist.shortlisted {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .btn-message {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-700) 100%);
+      color: white;
+    }
+
+    .match-actions button:active {
+      transform: scale(0.95);
+    }
+
+    /* Compare Toggle */
+    .compare-toggle {
+      position: absolute;
+      top: var(--spacing-md);
+      right: var(--spacing-md);
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.2s var(--easing-standard);
+    }
+
+    .compare-toggle.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .compare-toggle.selected::after {
+      content: '✓';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    /* Compare Bar */
+    .compare-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: var(--spacing-lg);
+      display: none;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      animation: slideUp 0.3s var(--easing-standard);
+    }
+
+    .compare-bar.show {
+      display: flex;
+      gap: var(--spacing-md);
+      align-items: center;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .compare-info {
+      flex: 1;
+      font-size: var(--font-size-sm);
+      color: var(--text);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .btn-compare {
+      padding: var(--spacing-md) var(--spacing-xl);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-700) 100%);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-semibold);
+      cursor: pointer;
+    }
+
+    .btn-compare:active {
+      transform: scale(0.95);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: var(--spacing-2xl);
+      color: var(--muted);
+    }
+
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: var(--spacing-lg);
+      opacity: 0.5;
+    }
+
+    .empty-state-title {
+      font-size: var(--font-size-xl);
+      font-weight: var(--font-weight-bold);
+      margin-bottom: var(--spacing-sm);
+      color: var(--text);
+    }
+
+    .empty-state-message {
+      font-size: var(--font-size-base);
+      margin-bottom: var(--spacing-lg);
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      .compare-bar {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="screen-container">
+    <!-- Results Header -->
+    <div class="results-header">
+      <button class="results-back-btn" id="backBtn" aria-label="Go back">←</button>
+      <h1 class="results-title" id="resultsTitle">Finding Matches...</h1>
+      <p class="results-subtitle" id="resultsSubtitle">Analyzing contractors in your area</p>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+      <button class="filter-chip active" data-filter="all">All</button>
+      <button class="filter-chip" data-filter="verified">✓ Verified</button>
+      <button class="filter-chip" data-filter="nearby">📍 Nearby</button>
+      <button class="filter-chip" data-filter="top-rated">⭐ Top Rated</button>
+      <button class="filter-chip" data-filter="available">Available Now</button>
+    </div>
+
+    <!-- Match List -->
+    <div class="match-list" id="matchList">
+      <!-- Populated by JavaScript -->
+    </div>
+
+    <!-- Compare Bar -->
+    <div class="compare-bar" id="compareBar">
+      <div class="compare-info" id="compareInfo">0 contractors selected</div>
+      <button class="btn-compare" id="compareBtn">Compare</button>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../js/utils.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/navigation.js"></script>
+  <script>
+    // Initialize navigation
+    initNavigation('match-results');
+
+    // Match Results State
+    const matchState = {
+      job: null,
+      matches: [],
+      filteredMatches: [],
+      activeFilter: 'all',
+      compareList: [],
+      shortlisted: []
+    };
+
+    // DOM Elements
+    const backBtn = document.getElementById('backBtn');
+    const resultsTitle = document.getElementById('resultsTitle');
+    const resultsSubtitle = document.getElementById('resultsSubtitle');
+    const matchList = document.getElementById('matchList');
+    const filterChips = document.querySelectorAll('.filter-chip');
+    const compareBar = document.getElementById('compareBar');
+    const compareInfo = document.getElementById('compareInfo');
+    const compareBtn = document.getElementById('compareBtn');
+
+    // Initialize
+    function init() {
+      loadJobData();
+      simulateMatching();
+    }
+
+    // Load job data
+    function loadJobData() {
+      matchState.job = storage.get('currentJob', null);
+      matchState.shortlisted = storage.get('shortlisted', []);
+
+      if (!matchState.job) {
+        // No job data, show error or redirect
+        console.error('No job data found');
+        return;
+      }
+    }
+
+    // Simulate matching process
+    function simulateMatching() {
+      // Show loading state
+      matchList.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">🔍</div>
+          <div class="empty-state-title">Finding Matches...</div>
+          <div class="empty-state-message">
+            We're analyzing contractors in your area who specialize in ${matchState.job.category}
+          </div>
+        </div>
+      `;
+
+      // Simulate 2-second matching delay
+      setTimeout(() => {
+        generateMatches();
+        renderMatches();
+        setupEventListeners();
+      }, 2000);
+    }
+
+    // Generate mock matches
+    function generateMatches() {
+      const contractors = [
+        {
+          id: 1,
+          company: 'Elite Pros LLC',
+          services: ['Roofing', 'Gutters', 'Siding'],
+          rating: 4.9,
+          reviews: 247,
+          distance: 0.8,
+          verified: true,
+          available: true,
+          confidence: 0.95,
+          responseRate: 98,
+          avgResponseTime: '1 hour'
+        },
+        {
+          id: 2,
+          company: 'Bay Area Contractors',
+          services: ['Roofing', 'Repair', 'Inspection'],
+          rating: 4.7,
+          reviews: 189,
+          distance: 1.5,
+          verified: true,
+          available: false,
+          confidence: 0.88,
+          responseRate: 92,
+          avgResponseTime: '3 hours'
+        },
+        {
+          id: 3,
+          company: 'Quick Fix Services',
+          services: ['Roofing', 'Emergency Repair'],
+          rating: 4.8,
+          reviews: 156,
+          distance: 2.1,
+          verified: false,
+          available: true,
+          confidence: 0.82,
+          responseRate: 95,
+          avgResponseTime: '30 min'
+        },
+        {
+          id: 4,
+          company: 'Modern Home Solutions',
+          services: ['Roofing', 'Solar', 'HVAC'],
+          rating: 4.6,
+          reviews: 203,
+          distance: 3.2,
+          verified: true,
+          available: true,
+          confidence: 0.76,
+          responseRate: 88,
+          avgResponseTime: '2 hours'
+        },
+        {
+          id: 5,
+          company: 'Professional Builders Inc',
+          services: ['Roofing', 'Construction'],
+          rating: 4.5,
+          reviews: 134,
+          distance: 4.5,
+          verified: false,
+          available: false,
+          confidence: 0.71,
+          responseRate: 85,
+          avgResponseTime: '4 hours'
+        }
+      ];
+
+      matchState.matches = contractors;
+      matchState.filteredMatches = contractors;
+
+      // Update header
+      resultsTitle.textContent = `${contractors.length} Contractors Found`;
+      resultsSubtitle.textContent = `Matched to your ${matchState.job.category} project`;
+    }
+
+    // Render matches
+    function renderMatches() {
+      if (matchState.filteredMatches.length === 0) {
+        matchList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">😔</div>
+            <div class="empty-state-title">No Matches Found</div>
+            <div class="empty-state-message">
+              Try adjusting your filters or expanding your search area
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const matchesHTML = matchState.filteredMatches.map(contractor => {
+        const initial = contractor.company.charAt(0);
+        const isShortlisted = matchState.shortlisted.includes(contractor.id);
+        const isComparing = matchState.compareList.includes(contractor.id);
+
+        const verifiedBadge = contractor.verified
+          ? '<span class="badge badge-success">✓ Verified</span>'
+          : '';
+
+        const availableBadge = contractor.available
+          ? '<span class="badge badge-success">Available</span>'
+          : '';
+
+        const servicesHTML = contractor.services.slice(0, 3).map(service =>
+          `<span class="chip chip-info">${service}</span>`
+        ).join('');
+
+        const confidenceClass = contractor.confidence >= 0.9 ? 'success' :
+                                contractor.confidence >= 0.75 ? 'warning' : '';
+
+        return `
+          <div class="match-card" data-contractor-id="${contractor.id}" style="position: relative;">
+            <button class="compare-toggle ${isComparing ? 'selected' : ''}"
+                    data-compare-id="${contractor.id}"
+                    aria-label="Add to compare"></button>
+
+            <div class="match-header">
+              <div class="match-avatar">${initial}</div>
+              <div class="match-info">
+                <div class="match-name">
+                  ${contractor.company}
+                  ${verifiedBadge}
+                  ${availableBadge}
+                </div>
+                <div class="match-rating">
+                  ⭐ ${contractor.rating} (${contractor.reviews} reviews)
+                </div>
+                <div class="match-services">
+                  ${servicesHTML}
+                </div>
+              </div>
+            </div>
+
+            <div class="match-metrics">
+              <div class="metric">
+                <div class="metric-value ${confidenceClass}">
+                  ${Math.round(contractor.confidence * 100)}%
+                </div>
+                <div class="metric-label">Match</div>
+              </div>
+              <div class="metric">
+                <div class="metric-value">
+                  ${contractor.distance} mi
+                </div>
+                <div class="metric-label">Distance</div>
+              </div>
+              <div class="metric">
+                <div class="metric-value">
+                  ${contractor.responseRate}%
+                </div>
+                <div class="metric-label">Response</div>
+              </div>
+            </div>
+
+            <div class="match-actions">
+              <button class="btn-shortlist ${isShortlisted ? 'shortlisted' : ''}"
+                      data-shortlist-id="${contractor.id}">
+                ${isShortlisted ? '⭐ Shortlisted' : '⭐ Shortlist'}
+              </button>
+              <button class="btn-message" data-message-id="${contractor.id}">
+                💬 Message
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      matchList.innerHTML = matchesHTML;
+
+      // Add event listeners
+      addMatchEventListeners();
+    }
+
+    // Add match event listeners
+    function addMatchEventListeners() {
+      // Card clicks
+      matchList.querySelectorAll('.match-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          // Ignore clicks on buttons
+          if (e.target.tagName === 'BUTTON') return;
+
+          const contractorId = parseInt(card.dataset.contractorId);
+          viewContractorProfile(contractorId);
+        });
+      });
+
+      // Compare toggles
+      matchList.querySelectorAll('.compare-toggle').forEach(toggle => {
+        toggle.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const contractorId = parseInt(toggle.dataset.compareId);
+          toggleCompare(contractorId);
+        });
+      });
+
+      // Shortlist buttons
+      matchList.querySelectorAll('.btn-shortlist').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const contractorId = parseInt(btn.dataset.shortlistId);
+          toggleShortlist(contractorId);
+        });
+      });
+
+      // Message buttons
+      matchList.querySelectorAll('.btn-message').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const contractorId = parseInt(btn.dataset.messageId);
+          messageContractor(contractorId);
+        });
+      });
+    }
+
+    // Setup event listeners
+    function setupEventListeners() {
+      // Back button
+      backBtn.addEventListener('click', () => {
+        navigateTo(Routes.HOME_FEED, Transitions.SLIDE_RIGHT);
+      });
+
+      // Filter chips
+      filterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          const filter = chip.dataset.filter;
+          applyFilter(filter);
+
+          // Update active state
+          filterChips.forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+        });
+      });
+
+      // Compare button
+      compareBtn.addEventListener('click', () => {
+        if (matchState.compareList.length >= 2) {
+          compareContractors();
+        }
+      });
+    }
+
+    // Apply filter
+    function applyFilter(filter) {
+      matchState.activeFilter = filter;
+
+      switch (filter) {
+        case 'all':
+          matchState.filteredMatches = matchState.matches;
+          break;
+        case 'verified':
+          matchState.filteredMatches = matchState.matches.filter(c => c.verified);
+          break;
+        case 'nearby':
+          matchState.filteredMatches = matchState.matches.filter(c => c.distance <= 2);
+          break;
+        case 'top-rated':
+          matchState.filteredMatches = matchState.matches.filter(c => c.rating >= 4.8);
+          break;
+        case 'available':
+          matchState.filteredMatches = matchState.matches.filter(c => c.available);
+          break;
+      }
+
+      renderMatches();
+      announceToScreenReader(`Showing ${matchState.filteredMatches.length} contractors`);
+    }
+
+    // Toggle compare
+    function toggleCompare(contractorId) {
+      const index = matchState.compareList.indexOf(contractorId);
+
+      if (index === -1) {
+        if (matchState.compareList.length >= 3) {
+          alert('You can only compare up to 3 contractors at once');
+          return;
+        }
+        matchState.compareList.push(contractorId);
+      } else {
+        matchState.compareList.splice(index, 1);
+      }
+
+      updateCompareBar();
+      renderMatches();
+    }
+
+    // Update compare bar
+    function updateCompareBar() {
+      const count = matchState.compareList.length;
+
+      if (count === 0) {
+        compareBar.classList.remove('show');
+      } else {
+        compareBar.classList.add('show');
+        compareInfo.textContent = `${count} contractor${count > 1 ? 's' : ''} selected`;
+        compareBtn.disabled = count < 2;
+        announceToScreenReader(`${count} contractors selected for comparison`);
+      }
+    }
+
+    // Toggle shortlist
+    function toggleShortlist(contractorId) {
+      const index = matchState.shortlisted.indexOf(contractorId);
+
+      if (index === -1) {
+        matchState.shortlisted.push(contractorId);
+        announceToScreenReader('Added to shortlist');
+      } else {
+        matchState.shortlisted.splice(index, 1);
+        announceToScreenReader('Removed from shortlist');
+      }
+
+      storage.set('shortlisted', matchState.shortlisted);
+      renderMatches();
+    }
+
+    // Message contractor
+    function messageContractor(contractorId) {
+      const contractor = matchState.matches.find(c => c.id === contractorId);
+      announceToScreenReader(`Opening message to ${contractor.company}`);
+
+      // Store contractor data for messaging screen
+      storage.set('messageContractor', contractor);
+      navigateTo(Routes.MESSAGING, Transitions.SLIDE_LEFT);
+    }
+
+    // View contractor profile
+    function viewContractorProfile(contractorId) {
+      const contractor = matchState.matches.find(c => c.id === contractorId);
+      announceToScreenReader(`Viewing ${contractor.company} profile`);
+
+      // Create profile data
+      const profileData = {
+        company: contractor.company,
+        services: contractor.services,
+        distance: contractor.distance,
+        verified: contractor.verified,
+        rating: contractor.rating,
+        reviews: contractor.reviews,
+        phone: '(555) ' + Math.floor(Math.random() * 900 + 100) + '-' + Math.floor(Math.random() * 9000 + 1000),
+        email: `contact@${contractor.company.toLowerCase().replace(/\s+/g, '')}.com`,
+        website: `www.${contractor.company.toLowerCase().replace(/\s+/g, '')}.com`,
+        license: 'CA-LIC-' + Math.floor(Math.random() * 90000 + 10000),
+        confidence: {
+          company: contractor.confidence,
+          phone: 1.0,
+          url: 1.0,
+          email: 1.0,
+          license: 1.0,
+          services: 1.0
+        }
+      };
+
+      storage.set('parsedData', profileData);
+      navigateTo(Routes.CONTRACTOR_PROFILE, Transitions.SLIDE_LEFT);
+    }
+
+    // Compare contractors
+    function compareContractors() {
+      announceToScreenReader('Comparing selected contractors');
+
+      // Store comparison data
+      const compareData = matchState.compareList.map(id =>
+        matchState.matches.find(c => c.id === id)
+      );
+      storage.set('compareContractors', compareData);
+
+      // Navigate to comparison screen (placeholder)
+      console.log('Compare contractors:', compareData);
+      // In full implementation:
+      // navigateTo(Routes.COMPARE_CONTRACTORS, Transitions.SLIDE_LEFT);
+    }
+
+    // Screen reader announcements
+    function announceToScreenReader(message) {
+      const announcement = document.createElement('div');
+      announcement.setAttribute('role', 'status');
+      announcement.setAttribute('aria-live', 'polite');
+      announcement.className = 'sr-only';
+      announcement.textContent = message;
+      document.body.appendChild(announcement);
+      setTimeout(() => announcement.remove(), 1000);
+    }
+
+    // Initialize on load
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lead Preview - Contractor Match</title>
+  <link rel="stylesheet" href="../css/design-system.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <style>
+    /* Lead Preview Layout */
+    .lead-preview {
+      padding-bottom: var(--spacing-lg);
+    }
+
+    /* Header */
+    .preview-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-700) 100%);
+      padding: var(--spacing-xl) var(--spacing-lg);
+      color: white;
+    }
+
+    .preview-back-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      padding: var(--spacing-xs);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .preview-title {
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .preview-subtitle {
+      font-size: var(--font-size-base);
+      opacity: 0.9;
+    }
+
+    /* Lead Card */
+    .lead-card {
+      margin: var(--spacing-lg);
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    /* Lead Info Section */
+    .lead-info {
+      padding: var(--spacing-xl) var(--spacing-lg);
+    }
+
+    .lead-category {
+      display: inline-block;
+      padding: var(--spacing-xs) var(--spacing-md);
+      background: rgba(30, 58, 138, 0.1);
+      color: var(--primary);
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-semibold);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .lead-project-title {
+      font-size: var(--font-size-xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--text);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .lead-description {
+      font-size: var(--font-size-base);
+      color: var(--muted);
+      line-height: var(--line-height-relaxed);
+      margin-bottom: var(--spacing-lg);
+      filter: blur(4px);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .lead-description.unlocked {
+      filter: none;
+      user-select: text;
+      pointer-events: auto;
+    }
+
+    /* Lead Meta */
+    .lead-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--spacing-md);
+      padding: var(--spacing-lg);
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .meta-label {
+      font-size: var(--font-size-xs);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .meta-value {
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text);
+    }
+
+    .meta-value.blurred {
+      filter: blur(4px);
+      user-select: none;
+    }
+
+    .meta-value.unlocked {
+      filter: none;
+      user-select: text;
+    }
+
+    /* Map Preview */
+    .map-preview {
+      height: 200px;
+      background: linear-gradient(135deg, #e0e7ff 0%, #dbeafe 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-circle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(30, 58, 138, 0.2);
+      border: 3px dashed var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    .map-circle.unlocked {
+      background: var(--primary);
+      border-style: solid;
+      color: white;
+      animation: mapPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes mapPulse {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+    }
+
+    /* Scope Tags */
+    .scope-tags {
+      padding: var(--spacing-lg);
+    }
+
+    .scope-tags-title {
+      font-size: var(--font-size-sm);
+      color: var(--muted);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .scope-tags-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-xs);
+    }
+
+    .scope-tags-list .chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    /* Paywall Section */
+    .paywall-section {
+      padding: var(--spacing-xl) var(--spacing-lg);
+      background: var(--bg);
+    }
+
+    .paywall-title {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-bold);
+      color: var(--text);
+      margin-bottom: var(--spacing-sm);
+      text-align: center;
+    }
+
+    .paywall-subtitle {
+      font-size: var(--font-size-base);
+      color: var(--muted);
+      margin-bottom: var(--spacing-xl);
+      text-align: center;
+    }
+
+    /* Pricing Card */
+    .pricing-card {
+      background: white;
+      border: 2px solid var(--primary);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-xl);
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .pricing-badge {
+      display: inline-block;
+      padding: var(--spacing-xs) var(--spacing-md);
+      background: var(--accent);
+      color: white;
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-semibold);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .pricing-amount {
+      font-size: 48px;
+      font-weight: var(--font-weight-bold);
+      color: var(--primary);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .pricing-description {
+      font-size: var(--font-size-sm);
+      color: var(--muted);
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .pricing-features {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 var(--spacing-xl);
+      text-align: left;
+    }
+
+    .pricing-features li {
+      padding: var(--spacing-sm) 0;
+      font-size: var(--font-size-sm);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .pricing-features li::before {
+      content: '✓';
+      color: var(--success);
+      font-weight: var(--font-weight-bold);
+      font-size: var(--font-size-lg);
+    }
+
+    /* Unlock Button */
+    .btn-unlock {
+      width: 100%;
+      padding: var(--spacing-lg);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-700) 100%);
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-bold);
+      cursor: pointer;
+      transition: all 0.2s var(--easing-standard);
+    }
+
+    .btn-unlock:active {
+      transform: scale(0.98);
+    }
+
+    /* Pass Button */
+    .btn-pass {
+      width: 100%;
+      padding: var(--spacing-md);
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-semibold);
+      cursor: pointer;
+      transition: all 0.2s var(--easing-standard);
+    }
+
+    .btn-pass:active {
+      transform: scale(0.98);
+    }
+
+    /* Value Props */
+    .value-props {
+      padding: var(--spacing-xl) var(--spacing-lg);
+      background: var(--surface);
+    }
+
+    .value-prop {
+      display: flex;
+      gap: var(--spacing-md);
+      padding: var(--spacing-md) 0;
+    }
+
+    .value-prop-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(30, 58, 138, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .value-prop-content {
+      flex: 1;
+    }
+
+    .value-prop-title {
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .value-prop-description {
+      font-size: var(--font-size-sm);
+      color: var(--muted);
+    }
+
+    /* Success State */
+    .success-banner {
+      padding: var(--spacing-lg);
+      background: var(--success);
+      color: white;
+      text-align: center;
+      display: none;
+      animation: slideDown 0.3s var(--easing-standard);
+    }
+
+    .success-banner.show {
+      display: block;
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .success-banner-icon {
+      font-size: 32px;
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .success-banner-text {
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      .map-circle.unlocked,
+      .success-banner {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="screen-container">
+    <!-- Success Banner -->
+    <div class="success-banner" id="successBanner">
+      <div class="success-banner-icon">✓</div>
+      <div class="success-banner-text">Lead unlocked! Contact details revealed.</div>
+    </div>
+
+    <!-- Preview Header -->
+    <div class="preview-header">
+      <button class="preview-back-btn" id="backBtn" aria-label="Go back">←</button>
+      <h1 class="preview-title">Lead Preview</h1>
+      <p class="preview-subtitle">Unlock to view full contact details</p>
+    </div>
+
+    <!-- Lead Card -->
+    <div class="lead-card">
+      <!-- Lead Info -->
+      <div class="lead-info">
+        <span class="lead-category" id="leadCategory">Loading...</span>
+        <h2 class="lead-project-title" id="leadTitle">Loading project...</h2>
+        <p class="lead-description" id="leadDescription">
+          This is a placeholder for the project description. Unlock this lead to view the full details and contact the homeowner.
+        </p>
+      </div>
+
+      <!-- Lead Meta -->
+      <div class="lead-meta">
+        <div class="meta-item">
+          <span class="meta-label">Budget</span>
+          <span class="meta-value" id="leadBudget">$500</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Timeframe</span>
+          <span class="meta-value" id="leadTimeframe">This week</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Phone</span>
+          <span class="meta-value blurred" id="leadPhone">(555) 123-4567</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Email</span>
+          <span class="meta-value blurred" id="leadEmail">contact@example.com</span>
+        </div>
+      </div>
+
+      <!-- Map Preview -->
+      <div class="map-preview">
+        <div class="map-circle" id="mapCircle">📍</div>
+      </div>
+
+      <!-- Scope Tags -->
+      <div class="scope-tags">
+        <div class="scope-tags-title">Project Scope</div>
+        <div class="scope-tags-list" id="scopeTags">
+          <!-- Populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Paywall Section -->
+    <div class="paywall-section" id="paywallSection">
+      <h3 class="paywall-title">Unlock This Lead</h3>
+      <p class="paywall-subtitle">Get instant access to homeowner contact details</p>
+
+      <!-- Pricing Card -->
+      <div class="pricing-card">
+        <span class="pricing-badge">💎 Premium Lead</span>
+        <div class="pricing-amount">$12</div>
+        <p class="pricing-description">One-time payment • Instant access</p>
+
+        <ul class="pricing-features">
+          <li>Full contact information</li>
+          <li>Exact project location</li>
+          <li>Direct messaging access</li>
+          <li>30-day lead guarantee</li>
+        </ul>
+
+        <button class="btn-unlock" id="unlockBtn">
+          🔓 Unlock Lead for $12
+        </button>
+      </div>
+
+      <button class="btn-pass" id="passBtn">
+        Pass on This Lead
+      </button>
+    </div>
+
+    <!-- Value Props -->
+    <div class="value-props">
+      <div class="value-prop">
+        <div class="value-prop-icon">⚡</div>
+        <div class="value-prop-content">
+          <div class="value-prop-title">Instant Access</div>
+          <div class="value-prop-description">
+            Contact details revealed immediately after purchase
+          </div>
+        </div>
+      </div>
+
+      <div class="value-prop">
+        <div class="value-prop-icon">🛡️</div>
+        <div class="value-prop-content">
+          <div class="value-prop-title">Quality Guarantee</div>
+          <div class="value-prop-description">
+            We verify all leads to ensure they're genuine and ready to hire
+          </div>
+        </div>
+      </div>
+
+      <div class="value-prop">
+        <div class="value-prop-icon">💰</div>
+        <div class="value-prop-content">
+          <div class="value-prop-title">ROI-Focused</div>
+          <div class="value-prop-description">
+            Average lead converts to $2,500+ in project value
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../js/utils.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/navigation.js"></script>
+  <script>
+    // Initialize navigation
+    initNavigation('lead-preview');
+
+    // Lead Preview State
+    const leadState = {
+      lead: null,
+      unlocked: false
+    };
+
+    // DOM Elements
+    const backBtn = document.getElementById('backBtn');
+    const successBanner = document.getElementById('successBanner');
+    const leadCategory = document.getElementById('leadCategory');
+    const leadTitle = document.getElementById('leadTitle');
+    const leadDescription = document.getElementById('leadDescription');
+    const leadBudget = document.getElementById('leadBudget');
+    const leadTimeframe = document.getElementById('leadTimeframe');
+    const leadPhone = document.getElementById('leadPhone');
+    const leadEmail = document.getElementById('leadEmail');
+    const mapCircle = document.getElementById('mapCircle');
+    const scopeTags = document.getElementById('scopeTags');
+    const paywallSection = document.getElementById('paywallSection');
+    const unlockBtn = document.getElementById('unlockBtn');
+    const passBtn = document.getElementById('passBtn');
+
+    // Initialize
+    function init() {
+      loadLeadData();
+      renderLead();
+      setupEventListeners();
+    }
+
+    // Load lead data
+    function loadLeadData() {
+      // Try to load from storage (would come from job posting flow)
+      leadState.lead = storage.get('currentLead', generateMockLead());
+
+      // Check if already unlocked
+      const unlockedLeads = storage.get('unlockedLeads', []);
+      leadState.unlocked = unlockedLeads.includes(leadState.lead.id);
+    }
+
+    // Generate mock lead
+    function generateMockLead() {
+      return {
+        id: Date.now(),
+        category: 'Roofing',
+        title: 'Residential Roof Repair & Gutter Replacement',
+        description: 'Looking for a licensed contractor to repair damaged shingles on our residential roof and replace old gutters. The house is approximately 2,000 sq ft. Some water damage visible in attic, needs assessment. Prefer someone with experience in insurance claims. Must be licensed and insured.',
+        budget: 5000,
+        timeframe: 'This month',
+        location: {
+          city: 'San Francisco',
+          distance: 2.4,
+          zipCode: '94102'
+        },
+        contact: {
+          name: 'Sarah Johnson',
+          phone: '(555) 234-5678',
+          email: 'sarah.j@example.com'
+        },
+        scope: ['Roof Repair', 'Gutter Replacement', 'Water Damage Assessment', 'Insurance Claim'],
+        postedDate: Date.now() - 24 * 60 * 60 * 1000, // 1 day ago
+        price: 12
+      };
+    }
+
+    // Render lead
+    function renderLead() {
+      const lead = leadState.lead;
+
+      // Category
+      leadCategory.textContent = lead.category;
+
+      // Title
+      leadTitle.textContent = lead.title;
+
+      // Description
+      leadDescription.textContent = lead.description;
+      if (leadState.unlocked) {
+        leadDescription.classList.add('unlocked');
+      }
+
+      // Budget
+      leadBudget.textContent = lead.budget >= 10000
+        ? '$10,000+'
+        : `$${lead.budget.toLocaleString()}`;
+
+      // Timeframe
+      const timeframeMap = {
+        'urgent': 'Urgent (24h)',
+        'week': 'This Week',
+        'month': 'This Month',
+        'flexible': 'Flexible'
+      };
+      leadTimeframe.textContent = timeframeMap[lead.timeframe] || lead.timeframe;
+
+      // Contact (blurred unless unlocked)
+      leadPhone.textContent = lead.contact.phone;
+      leadEmail.textContent = lead.contact.email;
+
+      if (leadState.unlocked) {
+        leadPhone.classList.add('unlocked');
+        leadEmail.classList.add('unlocked');
+        mapCircle.classList.add('unlocked');
+        paywallSection.style.display = 'none';
+      }
+
+      // Scope tags
+      const scopeHTML = lead.scope.map(tag =>
+        `<span class="chip chip-info">${tag}</span>`
+      ).join('');
+      scopeTags.innerHTML = scopeHTML;
+    }
+
+    // Setup event listeners
+    function setupEventListeners() {
+      // Back button
+      backBtn.addEventListener('click', () => {
+        navigateTo(Routes.HOME_FEED, Transitions.SLIDE_RIGHT);
+      });
+
+      // Unlock button
+      unlockBtn.addEventListener('click', () => {
+        unlockLead();
+      });
+
+      // Pass button
+      passBtn.addEventListener('click', () => {
+        passOnLead();
+      });
+    }
+
+    // Unlock lead
+    function unlockLead() {
+      announceToScreenReader('Processing payment');
+
+      // Simulate payment processing
+      unlockBtn.disabled = true;
+      unlockBtn.textContent = 'Processing...';
+
+      setTimeout(() => {
+        // Mark as unlocked
+        leadState.unlocked = true;
+
+        // Save to unlocked leads
+        const unlockedLeads = storage.get('unlockedLeads', []);
+        unlockedLeads.push(leadState.lead.id);
+        storage.set('unlockedLeads', unlockedLeads);
+
+        // Show success banner
+        successBanner.classList.add('show');
+        setTimeout(() => {
+          successBanner.classList.remove('show');
+        }, 3000);
+
+        // Update UI
+        leadDescription.classList.add('unlocked');
+        leadPhone.classList.remove('blurred');
+        leadPhone.classList.add('unlocked');
+        leadEmail.classList.remove('blurred');
+        leadEmail.classList.add('unlocked');
+        mapCircle.classList.add('unlocked');
+
+        // Hide paywall
+        paywallSection.style.display = 'none';
+
+        announceToScreenReader('Lead unlocked successfully');
+
+        // Navigate to messaging after a delay
+        setTimeout(() => {
+          storage.set('messageContractor', {
+            company: leadState.lead.contact.name,
+            phone: leadState.lead.contact.phone,
+            email: leadState.lead.contact.email
+          });
+          navigateTo(Routes.MESSAGING, Transitions.SLIDE_LEFT);
+        }, 2000);
+      }, 1500);
+    }
+
+    // Pass on lead
+    function passOnLead() {
+      if (confirm('Are you sure you want to pass on this lead? You won\'t be able to view it again.')) {
+        announceToScreenReader('Lead passed');
+
+        // Save to passed leads
+        const passedLeads = storage.get('passedLeads', []);
+        passedLeads.push(leadState.lead.id);
+        storage.set('passedLeads', passedLeads);
+
+        // Navigate back
+        navigateTo(Routes.HOME_FEED, Transitions.SLIDE_RIGHT);
+      }
+    }
+
+    // Screen reader announcements
+    function announceToScreenReader(message) {
+      const announcement = document.createElement('div');
+      announcement.setAttribute('role', 'status');
+      announcement.setAttribute('aria-live', 'polite');
+      announcement.className = 'sr-only';
+      announcement.textContent = message;
+      document.body.appendChild(announcement);
+      setTimeout(() => announcement.remove(), 1000);
+    }
+
+    // Initialize on load
+    init();
+  </script>
+</body>
+</html>
